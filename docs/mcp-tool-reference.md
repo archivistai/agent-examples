@@ -1,13 +1,13 @@
 # Archivist AI MCP Tool Reference
 
-Complete reference for tools on the Archivist AI MCP server (v3.1).
+Reference for tools on the Archivist AI MCP server.
 
 **Server URL:** `https://mcp.myarchivist.ai/mcp`
 **Transport:** Streamable HTTP
 **Authentication:** OAuth 2.0 (PKCE) or Bearer token
 **Server Card:** `https://mcp.myarchivist.ai/.well-known/mcp/server-card.json`
 
-**87 tools total:** 36 read, 51 write (including four image tools). Read tools are idempotent. Delete tools are destructive but idempotent. OAuth write tools require the `agent_write` scope.
+Use `tools/list` to discover tools available to your connection and take the names for programmatic calls from that response. Read tools are idempotent. Delete tools are destructive and idempotent. OAuth write tools require the `agent_write` scope.
 
 **Wikilinks:** Before editing description, summary, moment content, or journal body fields, read with `with_links: true` on the matching get/list tool. See the [server README](https://github.com/Astrotomic/mcp.myarchivist.ai#wikilinks) for per-entity write contracts.
 
@@ -244,6 +244,51 @@ Get a specific location by ID.
 | `with_properties` | boolean | No | Also return the entity's structured Properties tables (fields with key, field_type, options, connection_types, value, and `connections` with entity ids) |
 
 ---
+
+## Location Maps
+
+Use these exact MCP tool names in raw calls and provider allowlists. Map tools require campaign manager access. OAuth connections need `agent_read` for reads and both `agent_read` and `agent_write` for writes.
+
+### `get-location-map-tool`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `campaign_id` | string | Yes | Campaign containing the location |
+| `location_id` | string | Yes | Location ID from the campaign |
+| `map_id` | string | If several maps match | Specific map at that location |
+
+If more than one map matches, use the returned names and IDs to choose a map, then retry with its ID. The result includes a map revision, dimensions when available, calibration metadata, and an authenticated `image_path` on `https://api.myarchivist.ai`. When available, the tool attaches a PNG with a maximum side of 512 pixels to the result's image content. It uses the GM perspective with fog applied. Treat the output as campaign data and confirm the audience before sharing it. If `preview_error` is present, the metadata is still usable. Refresh the read if the map changed during rendering.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get-location-map-tool",
+    "arguments": {
+      "campaign_id": "your_campaign_id",
+      "location_id": "your_location_id"
+    }
+  }
+}
+```
+
+### `update-map-tool`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `map_id` | string | Yes | Existing map ID |
+| `expected_revision` | integer | Yes | Revision from a fresh map read |
+| `name` | string | At least one editable field | New name |
+| `scale` | string | At least one editable field | `world`, `region`, `settlement`, `district`, `site`, `interior`, or `encounter` |
+| `image_url` | string | At least one editable field | HTTPS image URL returned by the Archivist map upload flow after the bytes have been uploaded |
+
+To replace an image, start the map upload over REST at `POST /v1/maps/upload`, PUT its bytes to the returned presigned URL with the supplied headers, and pass the returned `image_url` to this tool. On a revision conflict, reread the map and review the intervening change before retrying. After a timeout, read the map back before retrying.
+
+### `delete-map-tool`
+
+Pass the exact `map_id`. This deletes the map, versions, and overlays and unlinks any child maps. The location record remains. Ask for confirmation with the map name and ID before using this destructive tool.
 
 ## Items
 

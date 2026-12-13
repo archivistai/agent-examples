@@ -48,4 +48,4 @@ With Archivist connected to Cursor, you can:
 
 ## Available Tools
 
-Cursor will have access to 25 read-only MCP tools. See the [MCP Tool Reference](../../docs/mcp-tool-reference.md) for details.
+Your connection's scopes determine which tools Cursor can use. To find a saved location map, use `get-location-map-tool` with a campaign and location ID and campaign manager access. [MCP tool reference](../../docs/mcp-tool-reference.md)

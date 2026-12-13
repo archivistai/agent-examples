@@ -15,7 +15,7 @@ This project uses the Archivist AI MCP server for TTRPG campaign data access.
 
 ## Available Tools
 
-27 read-only tools organized by domain:
+Use `tools/list` to discover the tools available to the current connection.
 
 - **Campaigns:** `list_campaigns`, `get_campaign`, `get_campaign_stats`
 - **Characters:** `list_characters`, `get_character` (pass `with_properties: true` for Properties), `get_character_arc`
@@ -24,6 +24,7 @@ This project uses the Archivist AI MCP server for TTRPG campaign data access.
 - **Moments:** `list_moments`, `get_moment`
 - **Factions:** `list_factions`, `get_faction`
 - **Locations:** `list_locations`, `get_location`
+- **Location maps:** `get-location-map-tool` (campaign manager access, with a campaign and location ID)
 - **Items:** `list_items`, `get_item`
 - **Quests:** `list_quests`, `get_quest`
 - **Journals:** `list_journals`, `get_journal`, `list_journal_folders`, `get_journal_folder`
@@ -39,3 +40,4 @@ This project uses the Archivist AI MCP server for TTRPG campaign data access.
 - Moments capture memorable quotes and events
 - Links represent relationships between any two entities (characters, factions, locations, items)
 - Journal content is omitted from `list_journals` for performance; use `get_journal` for full content
+- Ask the user to choose between matching maps when a location has several. Treat the optional map preview as GM campaign data.

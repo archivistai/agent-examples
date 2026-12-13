@@ -4,35 +4,12 @@ Connect your TTRPG campaign data to Claude Desktop using the Archivist AI MCP se
 
 ## Setup
 
-1. Open Claude Desktop settings
-2. Navigate to the MCP servers configuration
-3. Add the Archivist AI server using the config below
-4. Restart Claude Desktop
+1. In Claude Desktop, go to **Customize → Connectors**.
+2. Add a custom web connector with the URL `https://mcp.myarchivist.ai/mcp`.
+3. Connect with OAuth and sign in to Archivist.
+4. Enable the connector in a chat.
 
-### Configuration
-
-Copy the contents of [`claude_desktop_config.json`](claude_desktop_config.json) into your Claude Desktop MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "archivist-ai": {
-      "type": "streamable-http",
-      "url": "https://mcp.myarchivist.ai/mcp"
-    }
-  }
-}
-```
-
-On macOS, the config file is at: `~/Library/Application Support/Claude/claude_desktop_config.json`
-
-On Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-## Authentication
-
-When you first use an Archivist tool, Claude will prompt you to authenticate via OAuth. You'll be redirected to sign in with your Archivist account.
-
-Alternatively, if you have an API key, you can pass it as a Bearer token in the server configuration.
+The remote connector is managed through your Claude account. [Anthropic remote connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 
 ## What You Can Do
 
@@ -45,7 +22,8 @@ Once connected, try prompts like:
 - "Tell me about the faction called the Thieves' Guild"
 - "What items has the party collected?"
 - "Find moments where a character named Kael was mentioned"
+- "Find the saved map for the Sunken Observatory and tell me its dimensions."
 
 ## Available Tools
 
-Claude will have access to 25 read-only tools for accessing your campaign data including campaigns, characters, sessions, beats, moments, factions, locations, items, quests, journals, and entity links. See the [MCP Tool Reference](../../docs/mcp-tool-reference.md) for the complete list.
+Your connection's scopes determine which tools Claude can use. Location map reads require campaign manager access and the `agent_read` OAuth scope. [MCP tool reference](../../docs/mcp-tool-reference.md)

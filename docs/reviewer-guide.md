@@ -14,13 +14,15 @@ Use this document when submitting Archivist to the Anthropic Connectors Director
 
 The account must include **realistic, populated data**: multiple sessions, characters, quests, journals, and at least one processed transcript or handout if possible.
 
+For map review, use a campaign manager account and a named location with a saved map.
+
 ## Connect Archivist in Claude.ai
 
 1. Sign in to [claude.ai](https://claude.ai) with your Anthropic reviewer account (not the Archivist account).
 2. Open **Settings → Connectors**.
 3. Add custom connector URL: `https://mcp.myarchivist.ai/mcp`
 4. Click **Connect** and complete OAuth using the **Archivist test account** above.
-5. Approve scopes: `profile`, `worlds_read`, `sessions_read`, `characters_read`.
+5. Approve the requested scopes, including `agent_read` for map reads. Use `agent_write` when exercising map mutations in a disposable campaign.
 6. Open a **new chat** and confirm Archivist tools are available.
 
 Detailed steps: [examples/claude-ai/README.md](../examples/claude-ai/README.md)
@@ -59,6 +61,12 @@ Run these prompts in order. Each should succeed without manual IDs on the first 
 
 **Expected:** `list_factions` or `list_locations` → `get_faction` or `get_location`.
 
+### 6. Location map
+
+> Find the saved map for [test location] in [test campaign]. Tell me its pixel dimensions and ask me to choose if that location has several maps.
+
+**Expected:** discover the campaign and location, then call `get-location-map-tool`. Check the returned dimensions and revision. If Claude displays the image content, it should show a GM preview with fog applied.
+
 ## Tool smoke checklist
 
 Anthropic may call any tool. Minimum smoke set:
@@ -77,6 +85,7 @@ Anthropic may call any tool. Minimum smoke set:
 | `get_character` | `character_id` from list |
 | `list_quests` | `campaign_id` |
 | `get_quest` | `quest_id` from list |
+| `get-location-map-tool` | `campaign_id`, `location_id`, and `map_id` if multiple maps match |
 
 Full matrix: [tool-testing.md](./tool-testing.md)
 

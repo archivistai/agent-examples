@@ -26,18 +26,7 @@ Full guide: [examples/claude-ai/README.md](examples/claude-ai/README.md)
 
 ### Claude Desktop
 
-Add to your `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "archivist-ai": {
-      "type": "streamable-http",
-      "url": "https://mcp.myarchivist.ai/mcp"
-    }
-  }
-}
-```
+Add `https://mcp.myarchivist.ai/mcp` under **Customize → Connectors** and sign in to Archivist. [Claude Desktop setup](examples/claude-desktop/)
 
 ### Cursor
 
@@ -79,12 +68,13 @@ Add to your MCP configuration:
 | [Session Recap Agent](examples/openai-agents/session_recap_agent.py) | Generate session recaps automatically | Python |
 | [NPC Recall Agent](examples/openai-agents/npc_recall_agent.py) | Ask questions about campaign lore and NPCs | Python |
 | [GM Copilot](examples/openai-agents/gm_copilot.py) | GM assistant with function calling + Archivist retrieval | Python |
+| [Read a location map with OpenAI](examples/openai-agents/README.md#read-a-location-map-using-remote-mcp) | Request map metadata with the Responses API and approve the MCP read | Python |
 | [Session Recap (TypeScript)](examples/typescript-agents/session-recap.ts) | Generate session recaps with AI SDK | TypeScript |
 | [Campaign Explorer](examples/typescript-agents/campaign-explorer.ts) | Interactive campaign Q&A agent | TypeScript |
 
 ## MCP Tools Reference
 
-The Archivist MCP server (v3.1) exposes **87 tools**: 36 read tools and 51 write tools (including four image tools). Read tools are idempotent; delete tools are destructive but idempotent.
+The Archivist MCP server exposes read and write tools. Use `tools/list` on your connection to discover the tools available to that client. Read tools are idempotent. Delete tools are destructive and idempotent.
 
 For the complete parameter reference, see [docs/mcp-tool-reference.md](docs/mcp-tool-reference.md). Source of truth: [mcp.myarchivist.ai README](https://github.com/Astrotomic/mcp.myarchivist.ai).
 
@@ -137,6 +127,7 @@ Creatures use the Character tools with `type: "Creature"`; pass `character_type:
 | `get_faction` | Get a specific faction by ID. Accepts `with_properties`. |
 | `list_locations` | List locations in a campaign. Locations can be nested (cities, taverns, dungeons, etc.). |
 | `get_location` | Get a specific location by ID. Accepts `with_properties`. |
+| `get-location-map-tool` | Get a location map's metadata, authenticated image path, and an optional PNG preview. Requires campaign manager access. |
 | `list_items` | List items in a campaign. Items include weapons, armour, artefacts, and other notable objects. |
 | `get_item` | Get a specific item by ID. Accepts `with_properties`. |
 
@@ -177,6 +168,7 @@ Write tools mirror the REST API. Campaign delete, session create/delete, beat re
 | Properties | `update_entity_properties` (characters, factions, locations, items) |
 | Factions | `create_faction`, `update_faction`, `delete_faction` |
 | Locations | `create_location`, `update_location`, `delete_location` |
+| Maps | `update-map-tool`, `delete-map-tool` |
 | Items | `create_item`, `update_item`, `delete_item` |
 | Quests | `create_quest`, `update_quest`, `delete_quest` |
 | Journals | `create_journal`, `update_journal`, `delete_journal` |
@@ -191,6 +183,8 @@ Write tools mirror the REST API. Campaign delete, session create/delete, beat re
 | `init_image_upload` | Step 1: reserve object key and presigned PUT URL. |
 | `complete_image_upload` | Step 2: validate upload, moderate, and optionally attach. |
 | `delete_entity_image` | Detach/delete by entity or by managed image URL. |
+
+See [location maps](docs/mcp-tool-reference.md#location-maps) for map tool parameters, revision checks, and the REST map upload flow.
 
 Direct upload requires an HTTP PUT to the presigned URL between init and complete — outside the MCP transport. Clients that cannot make arbitrary PUTs need a human (or a separate service) to perform that step.
 

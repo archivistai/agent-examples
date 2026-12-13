@@ -9,7 +9,7 @@ Use Archivist as a **remote MCP connector** in Claude on the web (claude.ai). No
 | **Server URL** | `https://mcp.myarchivist.ai/mcp` |
 | **Transport** | Streamable HTTP |
 | **Authentication** | OAuth 2.0 (PKCE) via your Archivist account |
-| **Tools** | 67 tools (28 read, 39 write) |
+| **Tools** | List depends on your connection's permissions |
 
 ## Connect (Claude.ai)
 
@@ -23,22 +23,7 @@ Use Archivist as a **remote MCP connector** in Claude on the web (claude.ai). No
 
 ## Connect (Claude Desktop)
 
-Claude Desktop also supports remote MCP connectors. Use the same URL in **Settings → Connectors**, or add to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "archivist-ai": {
-      "type": "streamable-http",
-      "url": "https://mcp.myarchivist.ai/mcp"
-    }
-  }
-}
-```
-
-Config path:
-- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+Use the same remote URL in Claude Desktop under **Customize → Connectors**. [Claude Desktop setup](../claude-desktop/README.md)
 
 ## Example prompts
 
@@ -49,6 +34,9 @@ Copy these into Claude after connecting:
 3. **Character lookup:** “Who are the most important NPCs in my campaign? Summarize each with their relationships.”
 4. **Quest status:** “Show all in-progress quests and what we still need to resolve.”
 5. **World lore:** “What do we know about [faction or location name] across all sessions?”
+6. **Location map:** “Find the saved map at [location] in [campaign] and tell me its dimensions. Ask me to choose if more than one exists.”
+
+The map example requires campaign manager access and the `agent_read` OAuth scope. The tool supplies map metadata and can attach a fogged GM PNG preview where the client supports image content. [Map tool reference](../../docs/mcp-tool-reference.md#location-maps)
 
 ## Troubleshooting
 

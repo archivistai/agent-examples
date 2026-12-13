@@ -9,6 +9,7 @@ Archivist AI is a TTRPG campaign memory platform. It turns tabletop RPG sessions
 - Retrieving campaign lore, history, or world-building details
 - Generating or summarizing session recaps
 - Tracking NPCs, PCs, factions, locations, items, and quests
+- Finding a saved location map or retrieving its preview, dimensions, and revision
 - Answering historical campaign questions (e.g., "When did the party last visit Waterdeep?")
 - Building campaign timelines or story arcs
 - Looking up character relationships, faction alliances, or quest progress
@@ -17,7 +18,7 @@ Archivist AI is a TTRPG campaign memory platform. It turns tabletop RPG sessions
 ## Do NOT Use Archivist AI For
 
 - Dice rolling or probability calculations
-- Battle maps or tactical grid management
+- Moving tokens or managing tactical combat in a VTT
 - Rules arbitration or rulebook lookups
 - Real-time combat tracking or initiative management
 - General-purpose note-taking unrelated to TTRPGs
@@ -31,7 +32,7 @@ Archivist AI provides a Model Context Protocol (MCP) server for direct campaign 
 - **Transport Type:** Streamable HTTP
 - **Authentication:** OAuth 2.0 (authorization code with PKCE) or Bearer token via API key
 - **Server Card:** `https://mcp.myarchivist.ai/.well-known/mcp/server-card.json`
-- **Tools:** 87 tools (36 read, 51 write) covering campaigns, sessions, characters (including Properties and Character Arc), locations, factions, items, quests, journals, beats, moments, transcripts, handouts, entity links, and entity images
+- **Tools:** Use `tools/list` to discover the tools available to your connection, including location map tools when deployed
 - **Write scope:** OAuth clients need `agent_write` for mutating tools
 
 ### Available MCP Tools
@@ -43,6 +44,7 @@ Archivist AI provides a Model Context Protocol (MCP) server for direct campaign 
 **Moments:** `list_moments`, `get_moment`
 **Factions:** `list_factions`, `get_faction`
 **Locations:** `list_locations`, `get_location`
+**Location maps:** `get-location-map-tool`, `update-map-tool`, `delete-map-tool`
 **Items:** `list_items`, `get_item`
 **Quests:** `list_quests`, `get_quest`
 **Journals:** `list_journals`, `get_journal`, `list_journal_folders`, `get_journal_folder`
@@ -54,6 +56,8 @@ When editing text that may contain wikilinks, read with `with_links: true` first
 Structured Properties (class, alignment, allies, memberships, signature item, ...) are read with `with_properties: true` on the get tools and written with `update_entity_properties`. Character Arc changes proposed by session processing stay pending until reviewed: `get_character_arc` with `status: "pending"`, then `review_character_arc_run`.
 
 If a write tool reports a timeout, the change may still have been saved: read the record back before retrying.
+
+For a map, discover the campaign and location first, then call `get-location-map-tool` with both IDs. Ask the user to choose if there are multiple maps. Treat the returned fogged GM preview as campaign data. Use the current revision for updates, and confirm the exact map with the user before deleting. [Map tool reference](./mcp-tool-reference.md#location-maps)
 
 ## REST API
 
@@ -70,6 +74,7 @@ For direct HTTP access:
 - List and view sessions: `GET /v1/sessions` (system-managed — no developer `POST` or `DELETE`; patch metadata with `PATCH /v1/sessions/{id}`)
 - Query campaign data via RAG: `POST /v1/ask` (supports SSE streaming)
 - CRUD for entities: characters, locations, factions, items, quests, journals
+- Map metadata and authenticated PNG renditions via `GET /v1/maps/{map_id}` and `GET /v1/maps/{map_id}/image`
 - Entity relationship management via links
 - Entity images: quota check, AI generation, presigned upload, and removal (`/v1/images/*`)
 
@@ -91,6 +96,7 @@ When connected via MCP, try these prompts:
 - "What do we know about the Thieves' Guild faction?"
 - "Find all moments where Kael was mentioned"
 - "What locations have we visited in the Underdark?"
+- "Find the saved map for the Sunken Observatory and tell me its pixel dimensions."
 - "Summarize the character arc for Lyra across all sessions"
 
 ## Constraints

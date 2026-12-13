@@ -16,11 +16,11 @@ Archivist MCP can be listed in Anthropic's **Connectors Directory** (Claude.ai, 
 |-------|-------|
 | **Name** | Archivist AI |
 | **Tagline** | Persistent memory for AI-powered storytelling |
-| **Description** | Long-term campaign memory for Claude — characters, sessions, quests, journals, transcripts, handouts, and entity relationships across your Archivist worlds. |
+| **Description** | Long-term campaign memory for Claude with characters, sessions, quests, journals, transcripts, handouts, location maps, and entity relationships across your Archivist worlds. |
 | **Server URL** | `https://mcp.myarchivist.ai/mcp` |
 | **Transport** | Streamable HTTP |
 | **Auth** | OAuth 2.0 (PKCE) + dynamic client registration |
-| **Read/write** | Read + write (67 tools — OAuth `agent_write` for mutations) |
+| **Read/write** | Read with OAuth `agent_read`; mutations also require `agent_write`. Use the server card for the current inventory. |
 | **Registry ID** | `io.github.Astrotomic/archivist-ai` |
 | **Privacy policy** | https://www.myarchivist.ai/privacy |
 | **Documentation** | https://www.myarchivist.ai/mcp |
@@ -41,14 +41,12 @@ Read/write TTRPG campaign memory for AI assistants
 ### Long description (50–100 words)
 
 ```text
-Archivist AI gives Claude persistent memory of your tabletop RPG campaigns. Connect with OAuth to browse campaigns, recap sessions, look up characters and NPCs, track quests, read journals, create and update world entities, manage links, and attach entity images. The connector exposes 67 MCP tools (read and write) backed by Archivist's API. Ideal for session prep, between-session recaps, lore lookup, and maintaining campaign continuity without leaving Claude.
+Archivist AI gives Claude persistent memory of your tabletop RPG campaigns. Connect with OAuth to browse campaigns, recap sessions, look up characters and NPCs, track quests, and read journals. Campaign managers can retrieve a location map's dimensions and preview. With write access, create and update world entities, manage their links, and attach images. Use your campaign's records for session prep, between-session recaps, and ongoing lore lookup.
 ```
 
 ## Form copy — use cases + example prompts
 
-Paste into **Use Cases + Examples** on the submission form. Submit at least three; all five are recommended.
-
-Also documented in the MCP repo as ChatGPT app test cases ([`chatgpt-app-submission.json`](https://github.com/Astrotomic/mcp.myarchivist.ai/blob/main/chatgpt-app-submission.json)); the prompts below are natural-language versions suitable for Claude.ai reviewers.
+Paste into **Use Cases + Examples** on the submission form. Submit at least three prompts suited to the review account.
 
 ### 1. Session recap (between games)
 
@@ -109,6 +107,17 @@ What do we know about the Thieves' Guild across all sessions?
 ```
 
 **Tools exercised:** `list_factions`, `get_faction`, `list_links`, `list_moments`, `list_sessions`
+
+### 6. Location map for session prep (optional)
+
+With a campaign manager account and a location that has a saved map, ask Claude to find it and report its dimensions.
+
+```text
+Find the saved map for [test location] in [test campaign] and tell me its pixel dimensions.
+If there are multiple maps, ask me to choose.
+```
+
+**Map tool exercised:** `get-location-map-tool`
 
 ## Pre-submission checklist
 
