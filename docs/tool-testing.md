@@ -1,6 +1,6 @@
 # MCP Tool Testing Matrix
 
-Run before Anthropic Connectors Directory submission. The server exposes **67 tools** (29 read, 38 write). Test read tools with a read-scoped OAuth client; test write and image tools with `agent_write` scope or a Bearer API key.
+Run before Anthropic Connectors Directory submission. Test read tools with an `agent_read` OAuth client and writes with both `agent_read` and `agent_write` or an authorized Bearer API key.
 
 Verify live metadata first:
 
@@ -12,10 +12,10 @@ Verify live metadata first:
 
 | Context | Example |
 |---------|---------|
-| MCP server card / Claude | `list-campaigns-tool` |
-| Docs / snake_case API style | `list_campaigns` |
+| MCP server card / Claude | `list-campaigns-tool`, `get-location-map-tool` |
+| Older docs shorthand | `list_campaigns` |
 
-Same tool, different identifiers.
+Use the names reported by `tools/list` in programmatic calls and allowlists.
 
 ## Pre-requisites
 
@@ -23,7 +23,7 @@ Same tool, different identifiers.
 - OAuth-connected client (Claude.ai custom connector recommended) or Bearer token for MCP Inspector
 - Note `campaign_id`, `session_id`, `character_id`, etc. from `list_*` calls
 
-## Full tool matrix
+## Read tool smoke matrix
 
 Mark each row after a successful call with valid params and a non-error response.
 
@@ -56,6 +56,7 @@ Mark each row after a successful call with valid params and a non-error response
 | 25 | list-journal-folders-tool | list_journal_folders | campaign_id | |
 | 26 | get-journal-folder-tool | get_journal_folder | folder_id | |
 | 27 | list-links-tool | list_links | campaign_id | Optional filters |
+| 28 | get-location-map-tool | — | campaign_id, location_id | Campaign manager access. Verify metadata and the optional fogged GM PNG. Use `map_id` when a location has several maps. |
 
 ## Write and image tools
 
@@ -67,13 +68,16 @@ Test with `agent_write` scope or Bearer API key. Full list: [mcp-tool-reference.
 | Links | `create_link` → `update_link` → `delete_link` |
 | Images | `get_image_usage` → `init_image_upload` + PUT + `complete_image_upload` → `delete_entity_image` |
 | Sessions | `patch_session` on an existing session (no create or delete — not exposed) |
+| Maps | On a disposable map, read its revision, call `update-map-tool` with that revision, then read back the result. Check stale revision rejection. Confirm the exact ID before calling `delete-map-tool` and verify its location remains. |
+
+Check maps with an `agent_read` OAuth connection as well. It should list and call `get-location-map-tool` on an authorized campaign. Its tool list should omit both map writes, and direct calls to them should fail.
 
 ## Testing surfaces
 
 | Surface | How to test |
 |---------|-------------|
 | **Claude.ai** | Settings → Connectors → add `https://mcp.myarchivist.ai/mcp` |
-| **Claude Desktop** | Same URL in Connectors or `claude_desktop_config.json` |
+| **Claude Desktop** | Same URL in **Customize → Connectors** |
 | **MCP Inspector** | Connect with Bearer token; exercise tools manually |
 | **Cursor** | `.cursor/mcp.json` with streamable-http URL |
 
